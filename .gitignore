@@ -1,0 +1,22 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local build/install artifacts
+.tmp/
+.wheels/
+pip_install.log
+get-pip.py
+
+# Secrets / local state -- never commit
+.env
+store/secrets/
+store/connections.json
+
+# Session database (SqliteSessionService)
+store/sessions.db*
+
+# Local logs
+*.log

@@ -1,0 +1,6 @@
+# ADK agent + DeepSeek (via LiteLLM) + Petstore OpenAPI toolset demo
+google-adk==2.15.1
+litellm>=1.84,<2
+python-dotenv>=1.0
+pytest>=8,<10
+pytest-asyncio>=0.24
