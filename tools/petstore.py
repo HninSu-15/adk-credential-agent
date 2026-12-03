@@ -76,23 +76,27 @@ def petstore_auth_config() -> AuthConfig:
 def build_petstore_toolset(
     spec_path: Path | str = SPEC_PATH,
     *,
+    spec_str: str | None = None,
     allow_private_network_access: bool = False,
 ) -> OpenAPIToolset:
     """Builds the Petstore toolset with a connection id and no credential value.
 
     Args:
         spec_path: The trimmed OpenAPI document to expose as tools.
+        spec_str: A spec given inline (used to point the servers at the local
+            stub); takes precedence over `spec_path`.
         allow_private_network_access: Opt in to loopback/private targets. Only
-            the local stub in tests/test_petstore_live_local.py needs this; the
-            real demo keeps ADK's SSRF guard on (its default).
+            the stub in tests/test_petstore_live_local.py and the Streamlit UI
+            need this; the real demo keeps ADK's SSRF guard on (its default).
 
     Returns:
         An `OpenAPIToolset` whose tools all report `connection_id` to ADK but
         carry no usable credential until `vault_auth` supplies one.
     """
-    spec_text = Path(spec_path).read_text(encoding="utf-8")
+    if spec_str is None:
+        spec_str = Path(spec_path).read_text(encoding="utf-8")
     return OpenAPIToolset(
-        spec_str=spec_text,
+        spec_str=spec_str,
         spec_str_type="yaml",
         auth_scheme=petstore_auth_scheme(),
         credential_key=CONNECTION_ID,

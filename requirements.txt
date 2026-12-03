@@ -4,3 +4,6 @@ litellm>=1.84,<2
 python-dotenv>=1.0
 pytest>=8,<10
 pytest-asyncio>=0.24
+
+# Streamlit chat UI (streamlit_chat.py)
+streamlit>=1.36
