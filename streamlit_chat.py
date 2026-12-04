@@ -54,11 +54,15 @@ st.set_page_config(
 
 @st.cache_resource(show_spinner=False)
 def stub():
-    """The Petstore stand-in, started once per server process."""
+    """The Petstore stand-in, started once per server process.
+
+    It enforces the demo key, so the flow is the real one: vault -> header ->
+    server validates -> data or 401.
+    """
     try:
-        return start_stub(STUB_PORT)
+        return start_stub(STUB_PORT, expected_api_key=DEMO_API_KEY)
     except OSError:
-        return start_stub(0)  # port already taken: accept any free one
+        return start_stub(0, expected_api_key=DEMO_API_KEY)  # port taken
 
 
 @st.cache_resource(show_spinner="Building the agent…")
@@ -84,6 +88,26 @@ def restore_key() -> None:
     """Re-seed the demo connection so the next call succeeds again."""
     store = FileCredentialStore()
     secret_ref = store.write_secret(DEMO_CONNECTION_ID, DEMO_API_KEY)
+    store.upsert_connection(
+        DEMO_CONNECTION_ID,
+        user_id=DEMO_USER_ID,
+        provider="petstore",
+        kind="api_key",
+        status="active",
+        secret_ref=secret_ref,
+    )
+    store.mark(DEMO_CONNECTION_ID, "active", error=None)
+
+
+def store_wrong_key() -> None:
+    """Vault a key the server will reject, to show a real 401 round trip.
+
+    The credential service does its job (it hands over a stored key); the
+    *server* is what refuses it. That is the difference between "no credential"
+    (bridge short-circuit) and "rejected credential" (401).
+    """
+    store = FileCredentialStore()
+    secret_ref = store.write_secret(DEMO_CONNECTION_ID, "definitely-not-the-key")
     store.upsert_connection(
         DEMO_CONNECTION_ID,
         user_id=DEMO_USER_ID,
@@ -133,15 +157,26 @@ if right.button(
 ):
     restore_key()
     st.rerun()
+if st.sidebar.button("Store a wrong key (401 demo)"):
+    store_wrong_key()
+    st.rerun()
 
 st.sidebar.divider()
 st.sidebar.caption(f"sessions: {runtime.session_label}")
 st.sidebar.caption(f"user: {DEFAULT_USER_ID}")
 if local_stub:
-    st.sidebar.caption(f"stub: {stub().base_url}")
-    seen = stub().requests[-1:]
-    if seen:
-        st.sidebar.caption(f"stub saw: {seen[0][0]} api_key={seen[0][1]}")
+    server = stub()
+    st.sidebar.caption(
+        f"stub: {server.base_url} · "
+        + (
+            "enforcing api_key (wrong key → 401)"
+            if server.enforces_api_key
+            else "accepts any key"
+        )
+    )
+    if server.requests:
+        last_path, presented = server.requests[-1]
+        st.sidebar.caption(f"last: {last_path} · api_key={presented}")
 if st.sidebar.button("Clear conversation"):
     st.session_state.messages = []
     st.session_state.session_id = uuid.uuid4().hex[:8]

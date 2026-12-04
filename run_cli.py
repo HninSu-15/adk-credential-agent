@@ -37,6 +37,7 @@ from app.runtime import (  # noqa: E402
     read_vault_row,
 )
 from app.stub import spec_with_base_url, start_stub  # noqa: E402
+from credentials.seed import DEMO_API_KEY  # noqa: E402
 
 TIMEOUT_SECONDS = 120.0
 
@@ -75,12 +76,15 @@ async def main() -> int:
     stub = None
     try:
         if args.local:
-            stub = start_stub(0)
+            stub = start_stub(0, expected_api_key=DEMO_API_KEY)
             runtime = build_runtime(
                 spec_str=spec_with_base_url(stub.base_url),
                 allow_private_network_access=True,
             )
-            print(f"server     : local stub {stub.base_url}")
+            print(
+                f"server     : local stub {stub.base_url} "
+                "(enforcing api_key: wrong key -> 401)"
+            )
         else:
             runtime = build_runtime()
             print("server     : public petstore3.swagger.io (may answer 403)")
