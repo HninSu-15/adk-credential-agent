@@ -18,5 +18,9 @@ store/connections.json
 # Session database (SqliteSessionService)
 store/sessions.db*
 
+# ADK dev-server local session storage (`adk web` writes <agent>/.adk/session.db).
+# After a successful OAuth run this holds the access token in session state.
+**/.adk/
+
 # Local logs
 *.log
