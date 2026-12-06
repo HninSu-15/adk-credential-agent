@@ -2,8 +2,8 @@
 
 Run from the repo root:
 
-    python -m google.adk.cli web .
-    → http://localhost:8000 → choose "oauth_demo"
+    python -m google.adk.cli web . --port 8000
+    → http://127.0.0.1:8000 → choose "oauth_demo"
     → ask: "who am I on GitHub?"
 
 Why this is a SEPARATE agent from `app/`: it needs no custom credential service.
@@ -13,8 +13,10 @@ vault-backed agent cannot be hosted by `adk web` for the same reason.
 
 One-time setup:
     1. GitHub → Settings → Developer settings → OAuth Apps → New OAuth App
-       Homepage URL:              http://localhost:8000
-       Authorization callback URL: http://localhost:8080/oauth2callback
+       Homepage URL: http://localhost:8000
+       Redirect URI: http://127.0.0.1:8000/dev-ui/
+       (exact match required -- 127.0.0.1 and localhost are different strings,
+       and the port is part of it; leave wildcard matching / device flow off)
     2. Put GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET in .env
 
 No secret appears in this file: both values are read from the environment.
@@ -68,7 +70,7 @@ every answer; never invent GitHub data.
 - list_my_repos           -> questions like "my repositories" (pass per_page, e.g. 3)
 
 If a tool reports an error, say plainly what it said. If authorization is still
-pending, tell the user to open the authorization link and paste the callback URL.
+pending, tell the user to open the authorization link that the UI shows.
 """
 
 
@@ -79,8 +81,8 @@ def build_auth() -> tuple[OAuth2, AuthCredential]:
     if not client_id or not client_secret:
         raise RuntimeError(
             "GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET are missing.\n"
-            "Create a GitHub OAuth App (callback http://localhost:8080/"
-            "oauth2callback) and put both values in .env, then restart."
+            f"Create a GitHub OAuth App with Redirect URI {REDIRECT_URI} and put "
+            "both values in .env, then restart."
         )
 
     auth_scheme = OAuth2(
