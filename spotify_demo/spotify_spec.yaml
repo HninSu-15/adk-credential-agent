@@ -1,0 +1,90 @@
+# Minimal Spotify catalog spec for the client-credentials demo.
+# Spotify publishes no OpenAPI document, so this hand-writes the three public
+# (app-only) operations the agent uses. operationId -> tool name in snake_case.
+openapi: 3.0.3
+info:
+  title: Spotify catalog (app-only)
+  version: "1.0.0"
+  description: Public catalog search/browse. No user login, no user data.
+servers:
+  - url: https://api.spotify.com
+paths:
+  /v1/search:
+    get:
+      summary: Search the public catalog.
+      operationId: search
+      security:
+        - spotify_oauth: []
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+            default: track,artist,album
+        - name: market
+          in: query
+          required: false
+          schema:
+            type: string
+            default: US
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 5
+      responses:
+        "200":
+          description: Search results.
+  /v1/browse/new-releases:
+    get:
+      summary: New album releases.
+      operationId: newReleases
+      security:
+        - spotify_oauth: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 5
+        - name: country
+          in: query
+          required: false
+          schema:
+            type: string
+            default: US
+      responses:
+        "200":
+          description: A page of new releases.
+  /v1/artists/{id}:
+    get:
+      summary: Artist details by Spotify id.
+      operationId: getArtist
+      security:
+        - spotify_oauth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The artist object.
+components:
+  securitySchemes:
+    spotify_oauth:
+      type: oauth2
+      description: Client-credentials app token (no user consent).
+      flows:
+        clientCredentials:
+          tokenUrl: https://accounts.spotify.com/api/token
+          scopes: {}
