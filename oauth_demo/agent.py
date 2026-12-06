@@ -54,10 +54,12 @@ AUTHORIZATION_URL = "https://github.com/login/oauth/authorize"
 TOKEN_URL = "https://github.com/login/oauth/access_token"
 SCOPES = {"read:user": "Read the authenticated user's profile"}
 
-# Must match the OAuth App's "Authorization callback URL" EXACTLY (scheme, host,
-# port, path, no trailing slash). Stated explicitly so the authorize request and
-# the token exchange both send the same value GitHub has registered.
-REDIRECT_URI = "http://localhost:8080/oauth2callback"
+# ADK's web UI overrides the redirect with its own dev-UI address, so BOTH the
+# authorize request and the token exchange must use this exact value. It must be
+# registered on the OAuth App as a Redirect URI -- and note that 127.0.0.1 and
+# localhost are different strings to GitHub.
+REDIRECT_URI = "http://127.0.0.1:8000/dev-ui/"
+
 
 INSTRUCTION = """You are a GitHub assistant for an OAuth demo. Use the tools for
 every answer; never invent GitHub data.

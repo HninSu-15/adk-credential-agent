@@ -15,7 +15,9 @@ web UI. It is deliberately separate from `app/`:
 1. GitHub → **Settings → Developer settings → OAuth Apps → New OAuth App**
    - Application name: `atenxion-oauth-demo`
    - Homepage URL: `http://localhost:8000`
-   - **Authorization callback URL: `http://localhost:8080/oauth2callback`**
+   - **Redirect URI: `http://127.0.0.1:8000/dev-ui/`**  ← ADK's web UI uses this
+   - Optionally add a second: `http://localhost:8080/oauth2callback`
+   - Leave **“Allow wildcard matching”** and **“Enable Device Flow”** unticked
 2. Copy the **Client ID**, generate a **Client secret**
 3. Put both in the repo's `.env` (gitignored):
 
@@ -23,6 +25,9 @@ web UI. It is deliberately separate from `app/`:
 GITHUB_CLIENT_ID=...
 GITHUB_CLIENT_SECRET=...
 ```
+
+> The redirect URI must match **exactly**: `127.0.0.1` ≠ `localhost`, and the port
+> is part of the string. Run the server on port 8000.
 
 ## Run
 
