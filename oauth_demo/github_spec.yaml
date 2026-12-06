@@ -1,0 +1,53 @@
+# Minimal GitHub spec for the OAuth2 authorization-code demo.
+# GitHub publishes no OpenAPI document, so this hand-written spec describes only
+# the two operations the agent uses. operationId -> tool name in snake_case.
+openapi: 3.0.3
+info:
+  title: GitHub demo API
+  version: "1.0.0"
+  description: Two read-only, user-scoped operations used to exercise OAuth2.
+servers:
+  - url: https://api.github.com
+paths:
+  /user:
+    get:
+      summary: The authenticated user's profile.
+      operationId: getAuthenticatedUser
+      security:
+        - github_oauth: []
+      responses:
+        "200":
+          description: The GitHub user object.
+  /user/repos:
+    get:
+      summary: Repositories the authenticated user can access.
+      operationId: listMyRepos
+      security:
+        - github_oauth: []
+      parameters:
+        - name: per_page
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 3
+        - name: sort
+          in: query
+          required: false
+          schema:
+            type: string
+            default: updated
+      responses:
+        "200":
+          description: An array of repository objects.
+components:
+  securitySchemes:
+    github_oauth:
+      type: oauth2
+      description: GitHub OAuth app (authorization code flow).
+      flows:
+        authorizationCode:
+          authorizationUrl: https://github.com/login/oauth/authorize
+          tokenUrl: https://github.com/login/oauth/access_token
+          scopes:
+            read:user: Read the authenticated user's profile
