@@ -1,0 +1,78 @@
+# Minimal Twitch Helix spec for the client-credentials demo.
+# Twitch publishes no OpenAPI document, so this hand-writes the three public
+# operations the agent uses. Twitch requires BOTH `Authorization: Bearer …` and
+# `Client-Id: …`; the latter is added by a header_provider in agent.py.
+openapi: 3.0.3
+info:
+  title: Twitch Helix (app access)
+  version: "1.0.0"
+  description: Public stream/game/user lookups. No user login, no user data.
+servers:
+  - url: https://api.twitch.tv
+paths:
+  /helix/games/top:
+    get:
+      summary: Most-watched games right now.
+      operationId: getTopGames
+      security:
+        - twitch_oauth: []
+      parameters:
+        - name: first
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 5
+      responses:
+        "200":
+          description: A page of games ordered by viewer count.
+  /helix/streams:
+    get:
+      summary: Live streams, optionally filtered by game or channel.
+      operationId: getStreams
+      security:
+        - twitch_oauth: []
+      parameters:
+        - name: game_id
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: user_login
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: first
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 5
+      responses:
+        "200":
+          description: A page of live streams.
+  /helix/users:
+    get:
+      summary: Public user (channel) profiles by login name.
+      operationId: getUsers
+      security:
+        - twitch_oauth: []
+      parameters:
+        - name: login
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Matching user objects.
+components:
+  securitySchemes:
+    twitch_oauth:
+      type: oauth2
+      description: App access token (client credentials).
+      flows:
+        clientCredentials:
+          tokenUrl: https://id.twitch.tv/oauth2/token
+          scopes: {}
