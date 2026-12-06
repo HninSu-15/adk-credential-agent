@@ -62,7 +62,6 @@ SCOPES = {"read:user": "Read the authenticated user's profile"}
 # localhost are different strings to GitHub.
 REDIRECT_URI = "http://127.0.0.1:8000/dev-ui/"
 
-
 INSTRUCTION = """You are a GitHub assistant for an OAuth demo. Use the tools for
 every answer; never invent GitHub data.
 
